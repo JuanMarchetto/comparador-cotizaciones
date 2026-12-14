@@ -1,0 +1,8 @@
+DOCUMENTO FICTICIO - creado para un ejercicio técnico. No corresponde a ninguna empresa real.
+
+Proveedor M - Cotización M-12
+
+Potencia nominal: 1.250 MW COP
+Precio: USD 180.000
+Entrega: 30 días
+Garantía: 12 meses

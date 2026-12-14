@@ -1,15 +1,15 @@
 # Comparación de cotizaciones: SOL-0001
 
-> **Caso ficticio.** Proveedores, documentos y tipo de cambio son inventados para un ejercicio técnico.
+> Caso ficticio: proveedores, documentos y tipo de cambio inventados para un ejercicio técnico.
 
 | | |
 |---|---|
 | Solicitud | Grupo electrógeno de al menos 1.200 kW COP (caso ficticio) |
 | Requisito de potencia | al menos 1.200 kW, régimen COP |
 | Moneda de comparación | USD. 1 EUR = 1,10 USD (supuesto ficticio del enunciado) |
-| Documentos | 4 leídos, 3 ofertas únicas, 1 duplicado(s), 0 rechazado(s) |
+| Documentos | 4 leídos, 3 ofertas únicas, 1 duplicado, 0 rechazados |
 | Extractor | reglas (determinista, sin red) |
-| Corrida | `084122e2a47b`, 2026-12-14, versión 0.1.0 |
+| Corrida | `54fe908f755e`, 2026-12-14, versión 0.1.0 |
 
 ## Resumen
 
@@ -67,12 +67,12 @@ Los borradores no se envían: una persona los revisa, los edita y los envía por
 
 1. **Avanzar con A**: cumple el requisito; menor precio entre las que cumplen; entrega en 21 días; datos completos.
 2. **Avanzar con C**: cumple el requisito; USD 2.000 más cara que A; entrega en 35 días; falta garantía.
-3. **Esperar la respuesta de B**: hoy no se puede saber si cumple. Si confirma al menos 1.200 kW COP, sería la más barata (USD 25.000 menos que A) y entregaría antes (14 días contra 21).
+3. **Esperar la respuesta de B**: hoy no se puede saber si cumple. Si confirma al menos 1.200 kW COP, sería más barata que A (USD 25.000 menos) y entregaría antes (14 días contra 21 días).
 
 La adjudicación la decide una persona. Para dejar constancia de lo que se haga con cada borrador:
 
 ```bash
-cotizaciones revisar --salida <carpeta> --borrador consulta_B.md --decision aprobar --por "Nombre"
+PYTHONPATH=src python3 -m cotizaciones revisar --salida <carpeta> --borrador consulta_B.md --decision aprobar --por "Nombre"
 ```
 
 ## Trazabilidad: cada dato con su fuente
@@ -101,8 +101,9 @@ Ubicación: `archivo:línea:columna_inicial-columna_final`. El texto se copia ta
 
 ## Supuestos y límites
 
-- El tipo de cambio es el del enunciado, ficticio. No se consulta ninguna fuente externa.
-- Precio, plazo y garantía se comparan tal como los declara cada proveedor. Ningún documento aclara impuestos, lugar de entrega ni si los días son hábiles o corridos.
+- Tipo de cambio: 1 EUR = 1,10 USD, fuente: supuesto ficticio del enunciado. No se consulta ninguna fuente externa.
+- Precio, plazo y garantía se comparan tal como los declara cada proveedor. Si un importe dice «+ IVA» o «IVA incluido», se muestra junto al precio; el sistema no calcula impuestos ni evalúa el lugar de entrega.
+- Dos plazos se comparan solo si tienen el mismo calificador (hábiles, corridos o sin indicar).
 - Solo se convierte lo que es identidad matemática (MW a kW, semanas a días, años a meses) y la moneda con la tasa dada. Nunca kVA a kW ni un régimen a otro.
 - Ante datos en conflicto el sistema no elige: marca el campo y lo pregunta.
 

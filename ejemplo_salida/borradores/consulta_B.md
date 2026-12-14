@@ -9,7 +9,7 @@
 | Para | cotizaciones@proveedor-b.example |
 | Asunto | Consulta sobre su cotización PB-0077 |
 | Documento de origen | `cotizaciones/B.txt` (SHA-256 `db9bc54b0dc6…`) |
-| Corrida | `084122e2a47b` |
+| Corrida | `54fe908f755e` |
 
 Texto para enviar, debajo de la línea:
 

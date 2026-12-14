@@ -35,9 +35,11 @@ class Potencia:
 class Dinero:
     monto: Decimal
     moneda: str  # ISO 4217 code, or "?" when the document uses an ambiguous symbol such as "$"
+    impuesto: str | None = None  # "sin IVA" / "con IVA" when the document says so next to the amount
 
     def canonico(self) -> str:
-        return f"{plano(self.monto)} {self.moneda}"
+        extra = f" {self.impuesto}" if self.impuesto else ""
+        return f"{plano(self.monto)} {self.moneda}{extra}"
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,7 @@ class Mencion:
     fuente: Fuente
     notas: list[str] = field(default_factory=list)
     origen: str = "reglas"  # "reglas" or "ia"
+    duda: str | None = None  # the text admits more than one reading: a person decides
 
 
 @dataclass
@@ -89,7 +92,8 @@ class Campo:
         return list(vistos.values())
 
     def valor(self) -> Valor | None:
-        """The single agreed value, or None when missing or in conflict."""
+        """The single value, or None when missing or in conflict. A 'revisar' field returns
+        its value too: callers must treat it as unconfirmed (see Evaluacion.revisar)."""
         if self.estado not in ("ok", "revisar"):
             return None
         valores = self.valores()
@@ -152,6 +156,7 @@ class Solicitud:
     tipos_de_cambio: tuple[TipoDeCambio, ...]
     campos_requeridos: tuple[str, ...]
     permitir_llm: bool
+    nota: str = ""  # shown at the top of the report, e.g. that the case is fictitious
 
     def tasa(self, moneda: str) -> TipoDeCambio | None:
         for t in self.tipos_de_cambio:

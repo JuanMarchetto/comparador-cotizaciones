@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 from dataclasses import asdict
@@ -11,7 +12,8 @@ from pathlib import Path
 
 from . import __version__
 from .comparacion import NOMBRES
-from .formato import es, md, plano
+from .formato import codigo, es, es_tasa, md, plano, plural
+from .ingesta import ErrorDeEntrada
 from .modelos import Campo, Cotizacion, Dinero, Valor
 from .pipeline import Resultado
 
@@ -25,28 +27,63 @@ _ESTADO_POTENCIA = {
 _ESTADO_CAMPO = {"faltante": "falta", "conflicto": "en conflicto", "revisar": "a verificar"}
 
 
+def _sha256(texto: str) -> str:
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def _borradores_previos(destino: Path) -> list[Path]:
+    """Drafts left by a previous run that can be replaced. A draft that a person edited, or
+    any other file, is not deleted: the run stops and says which file is in the way."""
+    carpeta = destino / "borradores"
+    if not carpeta.is_dir():
+        return []
+    try:
+        generados = {
+            b["archivo"]: b["sha256"]
+            for b in json.loads((destino / "datos.json").read_text(encoding="utf-8")).get("borradores", [])
+            if isinstance(b, dict)
+        }
+    except (FileNotFoundError, json.JSONDecodeError, AttributeError, KeyError, TypeError):
+        generados = {}
+    reemplazables, ajenos = [], []
+    for ruta in sorted(carpeta.iterdir()):
+        if ruta.is_file() and generados.get(ruta.name) == hashlib.sha256(ruta.read_bytes()).hexdigest():
+            reemplazables.append(ruta)
+        else:
+            ajenos.append(ruta.name)
+    if ajenos:
+        raise ErrorDeEntrada(
+            f"{carpeta} tiene archivos que no generó la corrida anterior o que se editaron después "
+            f"({', '.join(ajenos)}). Para no pisarlos, moverlos o usar otra --salida."
+        )
+    return reemplazables
+
+
 def escribir(res: Resultado, destino: Path) -> dict[str, Path]:
+    viejos = _borradores_previos(destino)  # checked before writing anything
     destino.mkdir(parents=True, exist_ok=True)
     carpeta_borradores = destino / "borradores"
     carpeta_borradores.mkdir(exist_ok=True)
-    for viejo in carpeta_borradores.glob("consulta_*.md"):
-        viejo.unlink()  # a re-run must not leave drafts from a previous run behind
+    for viejo in viejos:
+        viejo.unlink()  # unedited drafts from a previous run: a re-run must not leave them behind
     archivos = {
         "reporte": destino / "reporte.md",
         "datos": destino / "datos.json",
         "csv": destino / "comparacion.csv",
         "decisiones": destino / "decisiones.jsonl",
     }
-    archivos["reporte"].write_text(reporte(res), encoding="utf-8")
-    archivos["datos"].write_text(json.dumps(exportar(res), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    archivos["csv"].write_text(csv_comparacion(res), encoding="utf-8")
+    # newline="\n": the same bytes on every OS, so hashes and the published sample match.
+    archivos["reporte"].write_text(reporte(res), encoding="utf-8", newline="\n")
+    archivos["datos"].write_text(json.dumps(exportar(res), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    archivos["csv"].write_text(csv_comparacion(res), encoding="utf-8", newline="\n")
     archivos["decisiones"].write_text(
         "".join(json.dumps({"corrida": res.corrida, **asdict(d)}, ensure_ascii=False) + "\n" for d in res.registro.decisiones),
         encoding="utf-8",
+        newline="\n",
     )
     for nombre, texto in res.borradores.items():
         ruta = carpeta_borradores / nombre
-        ruta.write_text(texto, encoding="utf-8")
+        ruta.write_text(texto, encoding="utf-8", newline="\n")
         archivos[nombre] = ruta
     return archivos
 
@@ -74,7 +111,8 @@ def _potencia(v: Valor) -> str:
 
 
 def _dinero(v: Dinero) -> str:
-    return f"{v.moneda if v.moneda != '?' else '$ (moneda no indicada)'} {es(v.monto)}"
+    texto = f"{v.moneda if v.moneda != '?' else '$ (moneda no indicada)'} {es(v.monto)}"
+    return texto + (f" ({v.impuesto})" if v.impuesto else "")
 
 
 # --- Report ----------------------------------------------------------------------------
@@ -91,16 +129,25 @@ def reporte(res: Resultado) -> str:
 
     w(f"# Comparación de cotizaciones: {md(sol.id)}")
     w("")
-    w("> **Caso ficticio.** Proveedores, documentos y tipo de cambio son inventados para un ejercicio técnico.")
-    w("")
+    if sol.nota:
+        w(f"> {md(sol.nota)}")
+        w("")
     w("| | |")
     w("|---|---|")
     w(f"| Solicitud | {md(sol.descripcion)} |")
     w(f"| Requisito de potencia | al menos {es(req.minimo)} {req.unidad}, régimen {req.regimen} |")
-    tasas = "; ".join(f"1 {t.de} = {es(t.tasa, 2)} {t.a} ({md(t.fuente)})" for t in sol.tipos_de_cambio) or "sin conversiones"
+    tasas = "; ".join(f"1 {t.de} = {es_tasa(t.tasa)} {t.a} ({md(t.fuente)})" for t in sol.tipos_de_cambio) or "sin conversiones"
     w(f"| Moneda de comparación | {sol.moneda}. {tasas} |")
-    w(f"| Documentos | {len(res.cotizaciones)} leídos, {len(vigentes)} ofertas únicas, {len(duplicados)} duplicado(s), {len(res.rechazos)} rechazado(s) |")
-    extractor = "reglas (determinista, sin red)" if res.extractor == "reglas" else f"IA ({res.modelo}) verificada contra reglas"
+    w(
+        f"| Documentos | {len(res.cotizaciones)} leídos, {plural(len(vigentes), 'oferta única', 'ofertas únicas')}, "
+        f"{plural(len(duplicados), 'duplicado')}, {plural(len(res.rechazos), 'rechazado')} |"
+    )
+    if res.extractor == "reglas":
+        extractor = "reglas (determinista, sin red)"
+    elif res.uso.llamadas:
+        extractor = f"IA ({res.modelo}) verificada contra reglas"
+    else:
+        extractor = f"IA ({res.modelo}) sin respuestas: se usaron solo las reglas"
     w(f"| Extractor | {extractor} |")
     w(f"| Corrida | `{res.corrida}`, {res.fecha}, versión {__version__} |")
     w("")
@@ -129,7 +176,13 @@ def reporte(res: Resultado) -> str:
         w(f"- **Faltan datos:** {'; '.join(faltantes)}.")
     conflictos = [f"{NOMBRES[f]} de {c.id}" for c in vigentes for f in evals[c.id].conflictos]
     if conflictos:
-        w(f"- **Datos en conflicto (no se elige ninguno):** {'; '.join(conflictos)}.")
+        w(f"- **Datos en conflicto o ambiguos (no se elige ninguno):** {'; '.join(conflictos)}.")
+    a_verificar = [f"{NOMBRES[f]} de {c.id}" for c in vigentes for f in evals[c.id].revisar]
+    if a_verificar:
+        w(f"- **A verificar a mano (lo encontró un solo extractor):** {'; '.join(a_verificar)}.")
+    posibles = [c for c in vigentes if c.posible_duplicado_de]
+    for c in posibles:
+        w(f"- **{c.id} parece un reenvío de {c.posible_duplicado_de}** (mismo proveedor y mismos valores): queda fuera del orden hasta confirmarlo.")
     if comp.ranking:
         orden = ", ".join(f"{cid} ({sol.moneda} {es(evals[cid].precio)})" for cid in comp.ranking)
         w(f"- **Orden por precio entre las que cumplen:** {orden}.")
@@ -208,7 +261,7 @@ def reporte(res: Resultado) -> str:
             w(f"- {c.id}: {md(aviso)}.")
             hubo = True
     for r in res.rechazos:
-        w(f"- Documento rechazado `{r.archivo}`: {md(r.motivo)}.")
+        w(f"- Documento rechazado {codigo(r.archivo)}: {md(r.motivo)}.")
         hubo = True
     if not hubo:
         w("- Sin duplicados ni avisos.")
@@ -224,12 +277,16 @@ def reporte(res: Resultado) -> str:
         e = evals[c.id]
         if e.potencia in ("no_comparable", "sin_dato", "conflicto"):
             filas.append(f"| {c.id} | potencia | {_ESTADO_POTENCIA[e.potencia].strip('*').lower()} | {enlace} |")
-        for f in e.faltantes + e.conflictos:
-            if f == "potencia":
+        for f in e.faltantes + e.conflictos + e.revisar:
+            if f == "potencia" and f not in e.revisar:
                 continue
             campo = c.campos[f]
-            situacion = "se menciona sin valor" if campo.estado == "faltante" and campo.menciones else (
-                "no aparece en el documento" if campo.estado == "faltante" else "valores en conflicto")
+            if campo.estado == "faltante":
+                situacion = "se menciona sin valor" if campo.menciones else "no aparece en el documento"
+            elif campo.estado == "conflicto":
+                situacion = "lectura ambigua" if any(m.duda for m in campo.menciones) else "valores en conflicto"
+            else:
+                situacion = "a verificar: " + md("; ".join(campo.notas))
             filas.append(f"| {c.id} | {NOMBRES[f]} | {situacion} | {enlace} |")
     if filas:
         w("| Oferta | Campo | Situación | Borrador |")
@@ -247,13 +304,17 @@ def reporte(res: Resultado) -> str:
     for i, opcion in enumerate(comp.opciones, 1):
         w(f"{i}. {opcion}")
     if not comp.opciones:
-        w("No hay opciones con los datos actuales: primero hay que obtener respuestas de los proveedores.")
+        w(f"No hay opciones con los datos actuales. {comp.sugerencia}")
     w("")
-    w("La adjudicación la decide una persona. Para dejar constancia de lo que se haga con cada borrador:")
-    w("")
-    w("```bash")
-    w("cotizaciones revisar --salida <carpeta> --borrador consulta_B.md --decision aprobar --por \"Nombre\"")
-    w("```")
+    if res.borradores:
+        ejemplo = sorted(res.borradores)[0]
+        w("La adjudicación la decide una persona. Para dejar constancia de lo que se haga con cada borrador:")
+        w("")
+        w("```bash")
+        w(f"PYTHONPATH=src python3 -m cotizaciones revisar --salida <carpeta> --borrador {ejemplo} --decision aprobar --por \"Nombre\"")
+        w("```")
+    else:
+        w("La adjudicación la decide una persona.")
     w("")
 
     # Traceability ----------------------------------------------------------------------------
@@ -279,9 +340,11 @@ def reporte(res: Resultado) -> str:
     # Assumptions -------------------------------------------------------------------------------
     w("## Supuestos y límites")
     w("")
-    w("- El tipo de cambio es el del enunciado, ficticio. No se consulta ninguna fuente externa.")
-    w("- Precio, plazo y garantía se comparan tal como los declara cada proveedor. Ningún documento aclara "
-      "impuestos, lugar de entrega ni si los días son hábiles o corridos.")
+    for t in sol.tipos_de_cambio:
+        w(f"- Tipo de cambio: 1 {t.de} = {es_tasa(t.tasa)} {t.a}, fuente: {md(t.fuente)}. No se consulta ninguna fuente externa.")
+    w("- Precio, plazo y garantía se comparan tal como los declara cada proveedor. Si un importe dice «+ IVA» o "
+      "«IVA incluido», se muestra junto al precio; el sistema no calcula impuestos ni evalúa el lugar de entrega.")
+    w("- Dos plazos se comparan solo si tienen el mismo calificador (hábiles, corridos o sin indicar).")
     w("- Solo se convierte lo que es identidad matemática (MW a kW, semanas a días, años a meses) y la moneda "
       "con la tasa dada. Nunca kVA a kW ni un régimen a otro.")
     w("- Ante datos en conflicto el sistema no elige: marca el campo y lo pregunta.")
@@ -296,7 +359,7 @@ def reporte(res: Resultado) -> str:
         costo = res.uso.costo_usd()
         tokens = ", ".join(f"{m}: {t[0]} de entrada y {t[1]} de salida" for m, t in res.uso.tokens.items()) or "sin llamadas"
         precio = f"USD {plano(costo.quantize(Decimal('0.0001')))}" if costo is not None else "sin precio conocido para el modelo"
-        w(f"- IA: {res.uso.llamadas} llamada(s); tokens {tokens}; costo estimado {precio}.")
+        w(f"- IA: {plural(res.uso.llamadas, 'llamada')}; tokens {tokens}; costo {precio}.")
     else:
         w("- Costo de esta corrida: USD 0. El extractor por reglas no llama a ningún servicio externo.")
     w("")
@@ -381,7 +444,7 @@ def exportar(res: Resultado) -> dict:
         "sensibilidad_tipo_de_cambio": comp.sensibilidad,
         "opciones": comp.opciones,
         "sugerencia": comp.sugerencia,
-        "borradores": sorted(res.borradores),
+        "borradores": [{"archivo": n, "sha256": _sha256(res.borradores[n])} for n in sorted(res.borradores)],
         "uso_llm": (
             {"llamadas": res.uso.llamadas, "tokens": res.uso.tokens, "costo_usd": plano(c) if (c := res.uso.costo_usd()) is not None else None}
             if res.extractor == "llm"
@@ -390,10 +453,21 @@ def exportar(res: Resultado) -> dict:
     }
 
 
+class _CsvSeguro:
+    """A spreadsheet runs a cell that starts with = + - @ as a formula. Text that comes from
+    a document is prefixed with an apostrophe so it stays text."""
+
+    def __init__(self, escritor) -> None:
+        self.escritor = escritor
+
+    def writerow(self, fila: list[str]) -> None:
+        self.escritor.writerow(["'" + c if c[:1] in ("=", "+", "-", "@", "\t", "\r") else c for c in map(str, fila)])
+
+
 def csv_comparacion(res: Resultado) -> str:
     sol, comp = res.solicitud, res.comparacion
     buf = io.StringIO()
-    escritor = csv.writer(buf, lineterminator="\n")
+    escritor = _CsvSeguro(csv.writer(buf, lineterminator="\n"))
     escritor.writerow([
         "oferta", "archivo", "duplicado_de", "proveedor", "potencia_declarada", "requisito",
         "precio_declarado", f"precio_{sol.moneda.lower()}", "plazo_entrega", "garantia", "faltantes",

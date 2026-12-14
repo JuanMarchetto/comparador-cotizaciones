@@ -12,6 +12,8 @@ dependencies = []
 
 [project.optional-dependencies]
 llm = ["anthropic>=2.20,<3"]
+# Same as the dev group below, for `pip install -e '.[dev]'` (pip does not read groups).
+dev = ["pytest>=8"]
 
 [dependency-groups]
 dev = ["pytest>=8"]

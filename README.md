@@ -8,7 +8,7 @@ Ejercicio técnico con un caso ficticio. Compara cotizaciones de grupos electró
 - registra cada decisión con su regla y su evidencia;
 - genera un reporte y borradores de consulta a los proveedores, que **no se envían**.
 
-![Demo: la comparación en la terminal, el borrador para B y el registro de decisiones](demo/demo.gif)
+![Demo: la comparación en la terminal, las opciones del reporte, el borrador para B, la revisión de una persona, el registro de decisiones y la evaluación](demo/demo.gif)
 
 ## Resultado del caso
 
@@ -38,15 +38,20 @@ make demo        # equivale a: PYTHONPATH=src python3 -m cotizaciones comparar
 
 Deja en `salida/` el reporte (`reporte.md`), el registro (`decisiones.jsonl`), la exportación (`datos.json` y `comparacion.csv`) y los borradores (`borradores/`).
 
-Tests y evaluación del extractor:
+Tests y evaluación del extractor, con [uv](https://docs.astral.sh/uv/):
 
 ```bash
-python3 -m pip install pytest
-make test        # 60 tests
-make eval        # precisión por campo sobre el conjunto de evaluación
+uv run pytest    # 114 tests (uno usa el SDK opcional de IA: corre con `uv run --extra llm pytest`)
+make eval        # precisión por campo sobre el conjunto de evaluación: 55/55
 ```
 
-Con [uv](https://docs.astral.sh/uv/): `uv run pytest` y `uv run cotizaciones comparar`.
+Sin uv, en un entorno virtual:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+make test
+```
 
 Para dejar constancia de lo que una persona decide con un borrador (el sistema igual no envía nada):
 
@@ -54,7 +59,7 @@ Para dejar constancia de lo que una persona decide con un borrador (el sistema i
 PYTHONPATH=src python3 -m cotizaciones revisar --borrador consulta_B.md --decision aprobar --por "Compras"
 ```
 
-Con otro caso: una carpeta con `solicitud.json` y `cotizaciones/*.txt`, y después `python3 -m cotizaciones comparar <carpeta>`.
+Con otro caso: una carpeta con `solicitud.json` y `cotizaciones/*.txt`, y después `PYTHONPATH=src python3 -m cotizaciones comparar <carpeta> --salida <otra carpeta>`.
 
 ### Extractor con IA (opcional)
 
@@ -69,6 +74,8 @@ cotizaciones evaluar --extractor llm --modelo claude-haiku-5-5   # medir antes d
 ```
 
 El modelo solo **señala** dónde está cada dato: devuelve una línea y una cita literal. El código verifica que la cita exista en el documento, lee el valor de ese texto y lo contrasta con las reglas. Si no coinciden, el campo queda para revisión humana. El esquema de respuesta no tiene ningún campo para devolver un valor, así que el modelo no puede poner un número en el reporte.
+
+**Qué agrega y cuándo conviene.** Las reglas cubren las formas de escribir que ya conocen: etiquetas como "Garantía", "Entrega" o "Precio", tablas, texto corrido, español e inglés. La IA sirve para lo que las reglas no anticipan, como "Cobertura de fábrica por 18 meses", y como segunda lectura independiente: si las dos coinciden, el dato pasa; si no, lo mira una persona. Conviene activarla cuando lleguen formatos nuevos, después de medirla con `evaluar --extractor llm` sobre documentos de ese tipo. Para el caso del enunciado no hace falta: las reglas extraen todo.
 
 ## Qué pide el enunciado y dónde está
 
@@ -111,8 +118,8 @@ El detalle y sus razones, en [DECISIONES.md](DECISIONES.md).
 ```
 datos/caso_ficticio/     solicitud.json y las cuatro cotizaciones (A2 es una copia byte a byte de A)
 src/cotizaciones/        ingesta, parseo, extracción (reglas e IA), comparación, borradores, salida, CLI
-evals/                   conjunto de evaluación: 8 documentos con valores esperados por campo
-tests/                   60 tests: caso, robustez, IA con cliente simulado, CLI y arquitectura
+evals/                   conjunto de evaluación: 11 documentos (los 3 del caso y 8 propios) con valores esperados por campo
+tests/                   114 tests: caso, casos difíciles, robustez, IA con cliente simulado, CLI y arquitectura
 ejemplo_salida/          salida publicada, igual byte a byte a la que genera el código
 demo/                    demo.gif y el guion para grabarla (vhs)
 ```

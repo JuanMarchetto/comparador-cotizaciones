@@ -9,7 +9,7 @@
 | Para | oferta@proveedor-c.example |
 | Asunto | Consulta sobre su cotización C-2026-031 |
 | Documento de origen | `cotizaciones/C.txt` (SHA-256 `4a47dbca64a6…`) |
-| Corrida | `084122e2a47b` |
+| Corrida | `54fe908f755e` |
 
 Texto para enviar, debajo de la línea:
 

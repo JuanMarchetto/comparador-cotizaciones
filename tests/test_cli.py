@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 
-from conftest import CASO
+from conftest import CASO, texto_de
 
 from cotizaciones.cli import main
 
@@ -43,4 +44,38 @@ def test_evaluar_pasa_con_reglas(capsys):
     from conftest import RAIZ
 
     assert main(["evaluar", "--conjunto", str(RAIZ / "evals" / "conjunto.json")]) == 0
-    assert "40/40" in capsys.readouterr().out
+    assert "55/55" in capsys.readouterr().out
+
+
+def test_revisar_exige_quien_decide(tmp_path, capsys):
+    main(["comparar", str(CASO), "--salida", str(tmp_path)])
+    capsys.readouterr()
+    assert main(["revisar", "--salida", str(tmp_path), "--borrador", "consulta_B.md", "--decision", "aprobar", "--por", "   "]) == 2
+    assert not (tmp_path / "registro_humano.jsonl").exists()
+
+
+def test_un_borrador_editado_a_mano_no_se_pisa(tmp_path, capsys):
+    main(["comparar", str(CASO), "--salida", str(tmp_path)])
+    borrador = tmp_path / "borradores" / "consulta_B.md"
+    editado = borrador.read_text(encoding="utf-8") + "\nAgregado por una persona.\n"
+    borrador.write_text(editado, encoding="utf-8")
+    capsys.readouterr()
+    assert main(["comparar", str(CASO), "--salida", str(tmp_path)]) == 2
+    assert "consulta_B.md" in capsys.readouterr().err
+    assert borrador.read_text(encoding="utf-8") == editado
+
+
+def test_una_consola_que_no_es_utf8_no_rompe_la_corrida(tmp_path, monkeypatch):
+    consola = io.TextIOWrapper(io.BytesIO(), encoding="ascii")
+    monkeypatch.setattr("sys.stdout", consola)
+    assert main(["comparar", str(CASO), "--salida", str(tmp_path)]) == 0
+    consola.flush()
+    assert b"NO COMPARABLE" in consola.buffer.getvalue()
+
+
+def test_el_resumen_avisa_un_posible_reenvio(caso_tmp, tmp_path, capsys):
+    a = texto_de("A.txt")
+    caso = caso_tmp({"A.txt": a, "A3.txt": a + "\nSaludos cordiales.\n"})
+    assert main(["comparar", str(caso), "--salida", str(tmp_path / "s")]) == 0
+    salida = capsys.readouterr().out
+    assert "posible reenvío: A3 de A" in salida and "A3 (¿reenvío de A?)" in salida

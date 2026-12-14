@@ -88,3 +88,35 @@ def test_sin_falsos_positivos_de_moneda():
 def test_duraciones(texto, canonico):
     [h] = duraciones(texto)
     assert h.valor.canonico() == canonico
+
+
+@pytest.mark.parametrize(
+    "texto, esperado, duda",
+    [
+        ("185 000", "185000", False),  # regular space
+        ("185 000", "185000", False),  # non-breaking space
+        ("1 250 000", "1250000", False),  # narrow no-break space
+        ("185.000.00", "185000.00", True),  # last group of two digits: probably a decimal, but in doubt
+        ("1.200", "1200", False),  # one separator + three digits: thousands, with a note
+    ],
+)
+def test_lectura_de_numeros_con_duda(texto, esperado, duda):
+    from cotizaciones.parseo import leer_numero
+
+    valor, _, motivo = leer_numero(texto)
+    assert valor == Decimal(esperado)
+    assert bool(motivo) == duda
+
+
+def test_importe_con_espacios_de_miles():
+    [m] = importes("Precio total: USD 185 000")
+    assert m.valor.canonico() == "185000 USD"
+
+
+def test_mw_con_separador_ambiguo_queda_en_duda():
+    [h] = potencias("Potencia: 1.150 MW COP")
+    assert h.duda and "dos lecturas" in h.duda
+
+
+def test_cop_tras_una_tension_no_es_moneda():
+    assert importes("Alternador 400 V COP, 50 Hz") == []

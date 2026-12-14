@@ -1,0 +1,8 @@
+# Line endings: LF in the repository and in the checkout, on every system.
+* text=auto eol=lf
+
+# Inputs and the published sample output are compared byte by byte (document hashes,
+# draft hashes, the golden test): git must never rewrite them.
+datos/** -text
+evals/** -text
+ejemplo_salida/** -text

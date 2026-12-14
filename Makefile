@@ -18,7 +18,7 @@ ejemplo:   ## Regenera ejemplo_salida/ (salida publicada, reproducible byte a by
 	rm -rf ejemplo_salida
 	SOURCE_DATE_EPOCH=$(FECHA_EJEMPLO) $(RUN) comparar datos/caso_ficticio --salida ejemplo_salida
 
-gif:       ## Graba demo/demo.gif (requiere vhs)
+gif:       ## Graba demo/demo.gif (requiere vhs y jq)
 	vhs demo/demo.tape
 
 limpiar:

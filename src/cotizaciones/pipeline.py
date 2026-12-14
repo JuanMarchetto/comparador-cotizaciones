@@ -34,8 +34,13 @@ class Resultado:
 
     @property
     def requiere_revision(self) -> bool:
-        """True when some document could not be processed normally (not a data finding)."""
-        return bool(self.rechazos) or any(c.avisos for c in self.cotizaciones)
+        """True when some document could not be processed normally, or when a required value
+        was found by only one extractor (LLM mode). Missing data alone is a finding, not this."""
+        return (
+            bool(self.rechazos)
+            or any(c.avisos for c in self.cotizaciones)
+            or any(e.revisar for e in self.comparacion.evaluaciones.values())
+        )
 
 
 def fecha_de_corrida() -> str:

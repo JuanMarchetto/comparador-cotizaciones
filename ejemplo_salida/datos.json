@@ -1,5 +1,5 @@
 {
-  "corrida": "084122e2a47b",
+  "corrida": "54fe908f755e",
   "fecha": "2026-12-14",
   "version": "0.1.0",
   "extractor": "reglas",
@@ -148,7 +148,8 @@
             "tipo": "dinero",
             "canonico": "185000 USD",
             "monto": "185000",
-            "moneda": "USD"
+            "moneda": "USD",
+            "impuesto": null
           },
           "notas": [],
           "menciones": [
@@ -157,7 +158,8 @@
                 "tipo": "dinero",
                 "canonico": "185000 USD",
                 "monto": "185000",
-                "moneda": "USD"
+                "moneda": "USD",
+                "impuesto": null
               },
               "fuente": {
                 "archivo": "cotizaciones/A.txt",
@@ -379,7 +381,8 @@
             "tipo": "dinero",
             "canonico": "160000 USD",
             "monto": "160000",
-            "moneda": "USD"
+            "moneda": "USD",
+            "impuesto": null
           },
           "notas": [],
           "menciones": [
@@ -388,7 +391,8 @@
                 "tipo": "dinero",
                 "canonico": "160000 USD",
                 "monto": "160000",
-                "moneda": "USD"
+                "moneda": "USD",
+                "impuesto": null
               },
               "fuente": {
                 "archivo": "cotizaciones/B.txt",
@@ -603,7 +607,8 @@
             "tipo": "dinero",
             "canonico": "170000 EUR",
             "monto": "170000",
-            "moneda": "EUR"
+            "moneda": "EUR",
+            "impuesto": null
           },
           "notas": [],
           "menciones": [
@@ -612,7 +617,8 @@
                 "tipo": "dinero",
                 "canonico": "170000 EUR",
                 "monto": "170000",
-                "moneda": "EUR"
+                "moneda": "EUR",
+                "impuesto": null
               },
               "fuente": {
                 "archivo": "cotizaciones/C.txt",
@@ -751,12 +757,18 @@
   "opciones": [
     "**Avanzar con A**: cumple el requisito; menor precio entre las que cumplen; entrega en 21 días; datos completos.",
     "**Avanzar con C**: cumple el requisito; USD 2.000 más cara que A; entrega en 35 días; falta garantía.",
-    "**Esperar la respuesta de B**: hoy no se puede saber si cumple. Si confirma al menos 1.200 kW COP, sería la más barata (USD 25.000 menos que A) y entregaría antes (14 días contra 21)."
+    "**Esperar la respuesta de B**: hoy no se puede saber si cumple. Si confirma al menos 1.200 kW COP, sería más barata que A (USD 25.000 menos) y entregaría antes (14 días contra 21 días)."
   ],
   "sugerencia": "Entre las ofertas que hoy cumplen, A es la de menor precio y tiene todos los datos requeridos. Antes de adjudicar conviene esperar la respuesta de B: si confirma la potencia requerida, podría mejorar el precio o el plazo. La decisión es de una persona.",
   "borradores": [
-    "consulta_B.md",
-    "consulta_C.md"
+    {
+      "archivo": "consulta_B.md",
+      "sha256": "b0600ef156ec901e1d8452627d9daac6bb86fdf2713fa15aaa8cc45c1ededaf0"
+    },
+    {
+      "archivo": "consulta_C.md",
+      "sha256": "522a05456c10042ecd50e712c8264d487e80a60e30239c3a1158a950e4896943"
+    }
   ],
   "uso_llm": null
 }
