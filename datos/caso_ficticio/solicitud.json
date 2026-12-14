@@ -1,0 +1,16 @@
+{
+  "id": "SOL-0001",
+  "descripcion": "Grupo electrógeno de al menos 1.200 kW COP (caso ficticio)",
+  "requisito_potencia": {"minimo": "1200", "unidad": "kW", "regimen": "COP"},
+  "moneda_comparacion": "USD",
+  "tipos_de_cambio": [
+    {
+      "de": "EUR",
+      "a": "USD",
+      "tasa": "1.10",
+      "fuente": "supuesto ficticio del enunciado"
+    }
+  ],
+  "campos_requeridos": ["proveedor", "potencia", "precio", "plazo_entrega", "garantia"],
+  "permitir_llm": false
+}

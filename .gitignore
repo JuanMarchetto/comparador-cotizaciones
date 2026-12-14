@@ -1,0 +1,22 @@
+# Salida local de las corridas (la salida publicada está en ejemplo_salida/)
+salida/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Credenciales y configuración local: nunca al repositorio
+.env
+.env.*
+*.key
+*.pem
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,11 @@
+DOCUMENTO FICTICIO - creado para un ejercicio técnico. No corresponde a ninguna empresa real.
+
+Cotización C-2026-031
+Proveedor C - Oficina comercial
+Correo: oferta@proveedor-c.example
+
+Por medio de la presente cotizamos un grupo electrógeno de 1.250 kW COP,
+por un importe de EUR 170.000, con entrega a los 35 días.
+
+Atentamente,
+Proveedor C

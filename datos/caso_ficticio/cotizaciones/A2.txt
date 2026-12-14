@@ -1,0 +1,17 @@
+DOCUMENTO FICTICIO - creado para un ejercicio técnico. No corresponde a ninguna empresa real.
+
+De: Ventas Proveedor A <ventas@proveedor-a.example>
+Asunto: Cotización COT-A-0412 - Grupo electrógeno
+
+Estimados:
+
+Según lo solicitado, cotizamos el siguiente equipo.
+
+Equipo: Grupo electrógeno
+Potencia: 1.200 kW COP
+Precio total: USD 185.000
+Plazo de entrega: 21 días
+Garantía: 12 meses
+
+Saludos cordiales,
+Proveedor A

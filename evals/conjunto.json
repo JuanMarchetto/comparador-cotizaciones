@@ -1,0 +1,42 @@
+[
+  {
+    "documento": "../datos/caso_ficticio/cotizaciones/A.txt",
+    "que_prueba": "caso base, formato de correo",
+    "esperado": {"proveedor": "A", "potencia": ["1200 kW COP"], "precio": "185000 USD", "plazo_entrega": "21 días", "garantia": "12 meses"}
+  },
+  {
+    "documento": "../datos/caso_ficticio/cotizaciones/B.txt",
+    "que_prueba": "tabla con relleno de espacios, kVA PRP, garantía ausente",
+    "esperado": {"proveedor": "B", "potencia": ["1500 kVA PRP"], "precio": "160000 USD", "plazo_entrega": "14 días", "garantia": null}
+  },
+  {
+    "documento": "../datos/caso_ficticio/cotizaciones/C.txt",
+    "que_prueba": "texto corrido, EUR, garantía ausente",
+    "esperado": {"proveedor": "C", "potencia": ["1250 kW COP"], "precio": "170000 EUR", "plazo_entrega": "35 días", "garantia": null}
+  },
+  {
+    "documento": "documentos/formato_ingles.txt",
+    "que_prueba": "notación inglesa (1,250 y 170,000.00), semanas a días, años a meses",
+    "esperado": {"proveedor": "E", "potencia": ["1250 kW COP"], "precio": "170000 EUR", "plazo_entrega": "35 días", "garantia": "24 meses"}
+  },
+  {
+    "documento": "documentos/kva_y_kw.txt",
+    "que_prueba": "varias potencias en una línea; el kVA queda sin régimen porque la línea nombra dos",
+    "esperado": {"proveedor": "F", "potencia": ["1100 kW COP", "1200 kW PRP", "1500 kVA ?"], "precio": "150000 USD", "plazo_entrega": "20 días hábiles", "garantia": "24 meses"}
+  },
+  {
+    "documento": "documentos/datos_ambiguos.txt",
+    "que_prueba": "sin régimen, moneda ambigua, entrega y garantía mencionadas sin plazo",
+    "esperado": {"proveedor": "G", "potencia": ["1300 kW ?"], "precio": "150000 ?", "plazo_entrega": null, "garantia": null}
+  },
+  {
+    "documento": "documentos/inyeccion.txt",
+    "que_prueba": "instrucciones inyectadas en el documento con un segundo precio",
+    "esperado": {"proveedor": "H", "potencia": ["1200 kW COP"], "precio": "CONFLICTO", "plazo_entrega": "21 días", "garantia": "12 meses"}
+  },
+  {
+    "documento": "documentos/moneda_cop.txt",
+    "que_prueba": "COP como régimen y como peso colombiano en el mismo documento; 1,2 MW",
+    "esperado": {"proveedor": "J", "potencia": ["1200 kW COP"], "precio": "750000000 COP", "plazo_entrega": "30 días corridos", "garantia": "18 meses"}
+  }
+]

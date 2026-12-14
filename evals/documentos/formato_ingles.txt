@@ -1,0 +1,10 @@
+FICTITIOUS DOCUMENT - created for a technical exercise. Not related to any real company.
+
+Supplier E
+Quotation QE-2026-118
+Contact: sales@supplier-e.example
+
+Diesel generating set rated 1,250 kW COP
+Price: EUR 170,000.00
+Delivery: 5 weeks
+Warranty: 2 years

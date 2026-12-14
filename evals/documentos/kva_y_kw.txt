@@ -1,0 +1,9 @@
+DOCUMENTO FICTICIO - creado para un ejercicio técnico. No corresponde a ninguna empresa real.
+
+Proveedor F
+Cotización F-0009
+
+Grupo electrógeno: 1.500 kVA / 1.200 kWe PRP - 1.100 kWe COP
+Precio: USD 150.000
+Entrega: 20 días hábiles
+Garantía: 24 meses

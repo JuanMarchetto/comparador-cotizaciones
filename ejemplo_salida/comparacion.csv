@@ -1,0 +1,5 @@
+oferta,archivo,duplicado_de,proveedor,potencia_declarada,requisito,precio_declarado,precio_usd,plazo_entrega,garantia,faltantes,fuente_potencia,fuente_precio
+A,cotizaciones/A.txt,,A,1200 kW COP,cumple,185000 USD,185000,21 días,12 meses,,cotizaciones/A.txt:11:11-22,cotizaciones/A.txt:12:15-25
+A2,cotizaciones/A2.txt,A,,,,,,,,,,
+B,cotizaciones/B.txt,,B,1500 kVA PRP,no_comparable,160000 USD,160000,14 días,faltante,garantia,cotizaciones/B.txt:9:37-49,cotizaciones/B.txt:10:37-47
+C,cotizaciones/C.txt,,C,1250 kW COP,cumple,170000 EUR,187000,35 días,faltante,garantia,cotizaciones/C.txt:7:60-71,cotizaciones/C.txt:8:19-29

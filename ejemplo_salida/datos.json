@@ -1,0 +1,762 @@
+{
+  "corrida": "084122e2a47b",
+  "fecha": "2026-12-14",
+  "version": "0.1.0",
+  "extractor": "reglas",
+  "modelo": null,
+  "solicitud": {
+    "id": "SOL-0001",
+    "descripcion": "Grupo electrógeno de al menos 1.200 kW COP (caso ficticio)",
+    "requisito_potencia": {
+      "minimo": "1200",
+      "unidad": "kW",
+      "regimen": "COP"
+    },
+    "moneda_comparacion": "USD",
+    "tipos_de_cambio": [
+      {
+        "de": "EUR",
+        "a": "USD",
+        "tasa": "1.1",
+        "fuente": "supuesto ficticio del enunciado"
+      }
+    ],
+    "campos_requeridos": [
+      "proveedor",
+      "potencia",
+      "precio",
+      "plazo_entrega",
+      "garantia"
+    ]
+  },
+  "documentos": [
+    {
+      "id": "A",
+      "archivo": "cotizaciones/A.txt",
+      "sha256": "b7acc7a4aace1c5504a2a7897f8eb6f6a600f6190a2d574aff117f84cb19facd",
+      "bytes": 422,
+      "duplicado_de": null
+    },
+    {
+      "id": "A2",
+      "archivo": "cotizaciones/A2.txt",
+      "sha256": "b7acc7a4aace1c5504a2a7897f8eb6f6a600f6190a2d574aff117f84cb19facd",
+      "bytes": 422,
+      "duplicado_de": "A"
+    },
+    {
+      "id": "B",
+      "archivo": "cotizaciones/B.txt",
+      "sha256": "db9bc54b0dc6f3638384984e3953df81fa805702bbec4a3da36a4bffbd95e41c",
+      "bytes": 420,
+      "duplicado_de": null
+    },
+    {
+      "id": "C",
+      "archivo": "cotizaciones/C.txt",
+      "sha256": "4a47dbca64a60943e8996c3517cf691d1640c88e39d42344754bc696ccd692f5",
+      "bytes": 346,
+      "duplicado_de": null
+    }
+  ],
+  "rechazos": [],
+  "cotizaciones": {
+    "A": {
+      "campos": {
+        "proveedor": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "A",
+            "valor": "A"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "A",
+                "valor": "A"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 3,
+                "col_inicio": 12,
+                "col_fin": 22,
+                "texto": "Proveedor A",
+                "ref": "cotizaciones/A.txt:3:12-22"
+              },
+              "notas": [],
+              "origen": "reglas"
+            },
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "A",
+                "valor": "A"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 17,
+                "col_inicio": 1,
+                "col_fin": 11,
+                "texto": "Proveedor A",
+                "ref": "cotizaciones/A.txt:17:1-11"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "potencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "potencia",
+            "canonico": "1200 kW COP",
+            "valor": "1200",
+            "unidad": "kW",
+            "regimen": "COP"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "potencia",
+                "canonico": "1200 kW COP",
+                "valor": "1200",
+                "unidad": "kW",
+                "regimen": "COP"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 11,
+                "col_inicio": 11,
+                "col_fin": 22,
+                "texto": "1.200 kW COP",
+                "ref": "cotizaciones/A.txt:11:11-22"
+              },
+              "notas": [
+                "«1.200» se leyó como 1200 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "precio": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "dinero",
+            "canonico": "185000 USD",
+            "monto": "185000",
+            "moneda": "USD"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "dinero",
+                "canonico": "185000 USD",
+                "monto": "185000",
+                "moneda": "USD"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 12,
+                "col_inicio": 15,
+                "col_fin": 25,
+                "texto": "USD 185.000",
+                "ref": "cotizaciones/A.txt:12:15-25"
+              },
+              "notas": [
+                "«185.000» se leyó como 185000 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "plazo_entrega": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "duracion",
+            "canonico": "21 días",
+            "cantidad": "21",
+            "unidad": "días",
+            "calificador": null
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "duracion",
+                "canonico": "21 días",
+                "cantidad": "21",
+                "unidad": "días",
+                "calificador": null
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 13,
+                "col_inicio": 19,
+                "col_fin": 25,
+                "texto": "21 días",
+                "ref": "cotizaciones/A.txt:13:19-25"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "garantia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "duracion",
+            "canonico": "12 meses",
+            "cantidad": "12",
+            "unidad": "meses",
+            "calificador": null
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "duracion",
+                "canonico": "12 meses",
+                "cantidad": "12",
+                "unidad": "meses",
+                "calificador": null
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 14,
+                "col_inicio": 11,
+                "col_fin": 18,
+                "texto": "12 meses",
+                "ref": "cotizaciones/A.txt:14:11-18"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "contacto": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "ventas@proveedor-a.example",
+            "valor": "ventas@proveedor-a.example"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "ventas@proveedor-a.example",
+                "valor": "ventas@proveedor-a.example"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 3,
+                "col_inicio": 25,
+                "col_fin": 50,
+                "texto": "ventas@proveedor-a.example",
+                "ref": "cotizaciones/A.txt:3:25-50"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "referencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "COT-A-0412",
+            "valor": "COT-A-0412"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "COT-A-0412",
+                "valor": "COT-A-0412"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/A.txt",
+                "linea": 4,
+                "col_inicio": 20,
+                "col_fin": 29,
+                "texto": "COT-A-0412",
+                "ref": "cotizaciones/A.txt:4:20-29"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        }
+      },
+      "evaluacion": {
+        "potencia": "cumple",
+        "potencia_motivos": [
+          "1.200 kW COP ≥ 1.200 kW COP"
+        ],
+        "precio_comparable": "185000",
+        "precio_nota": null,
+        "faltantes": [],
+        "conflictos": [],
+        "revisar": []
+      },
+      "posible_duplicado_de": null,
+      "avisos": []
+    },
+    "B": {
+      "campos": {
+        "proveedor": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "B",
+            "valor": "B"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "B",
+                "valor": "B"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 3,
+                "col_inicio": 1,
+                "col_fin": 11,
+                "texto": "PROVEEDOR B",
+                "ref": "cotizaciones/B.txt:3:1-11"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "potencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "potencia",
+            "canonico": "1500 kVA PRP",
+            "valor": "1500",
+            "unidad": "kVA",
+            "regimen": "PRP"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "potencia",
+                "canonico": "1500 kVA PRP",
+                "valor": "1500",
+                "unidad": "kVA",
+                "regimen": "PRP"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 9,
+                "col_inicio": 37,
+                "col_fin": 49,
+                "texto": "1.500 kVA PRP",
+                "ref": "cotizaciones/B.txt:9:37-49"
+              },
+              "notas": [
+                "«1.500» se leyó como 1500 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "precio": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "dinero",
+            "canonico": "160000 USD",
+            "monto": "160000",
+            "moneda": "USD"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "dinero",
+                "canonico": "160000 USD",
+                "monto": "160000",
+                "moneda": "USD"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 10,
+                "col_inicio": 37,
+                "col_fin": 47,
+                "texto": "USD 160.000",
+                "ref": "cotizaciones/B.txt:10:37-47"
+              },
+              "notas": [
+                "«160.000» se leyó como 160000 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "plazo_entrega": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "duracion",
+            "canonico": "14 días",
+            "cantidad": "14",
+            "unidad": "días",
+            "calificador": null
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "duracion",
+                "canonico": "14 días",
+                "cantidad": "14",
+                "unidad": "días",
+                "calificador": null
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 11,
+                "col_inicio": 37,
+                "col_fin": 43,
+                "texto": "14 días",
+                "ref": "cotizaciones/B.txt:11:37-43"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "garantia": {
+          "estado": "faltante",
+          "valor": null,
+          "notas": [],
+          "menciones": []
+        },
+        "contacto": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "cotizaciones@proveedor-b.example",
+            "valor": "cotizaciones@proveedor-b.example"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "cotizaciones@proveedor-b.example",
+                "valor": "cotizaciones@proveedor-b.example"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 5,
+                "col_inicio": 11,
+                "col_fin": 42,
+                "texto": "cotizaciones@proveedor-b.example",
+                "ref": "cotizaciones/B.txt:5:11-42"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "referencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "PB-0077",
+            "valor": "PB-0077"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "PB-0077",
+                "valor": "PB-0077"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/B.txt",
+                "linea": 4,
+                "col_inicio": 21,
+                "col_fin": 27,
+                "texto": "PB-0077",
+                "ref": "cotizaciones/B.txt:4:21-27"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        }
+      },
+      "evaluacion": {
+        "potencia": "no_comparable",
+        "potencia_motivos": [
+          "«1.500 kVA PRP». kVA es potencia aparente y kW es potencia activa; pasar de una a otra exige el factor de potencia, que la oferta no declara. El régimen PRP no es COP; la potencia COP la fija el fabricante para cada equipo y no se deriva de la PRP."
+        ],
+        "precio_comparable": "160000",
+        "precio_nota": null,
+        "faltantes": [
+          "garantia"
+        ],
+        "conflictos": [],
+        "revisar": []
+      },
+      "posible_duplicado_de": null,
+      "avisos": []
+    },
+    "C": {
+      "campos": {
+        "proveedor": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "C",
+            "valor": "C"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "C",
+                "valor": "C"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 4,
+                "col_inicio": 1,
+                "col_fin": 11,
+                "texto": "Proveedor C",
+                "ref": "cotizaciones/C.txt:4:1-11"
+              },
+              "notas": [],
+              "origen": "reglas"
+            },
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "C",
+                "valor": "C"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 11,
+                "col_inicio": 1,
+                "col_fin": 11,
+                "texto": "Proveedor C",
+                "ref": "cotizaciones/C.txt:11:1-11"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "potencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "potencia",
+            "canonico": "1250 kW COP",
+            "valor": "1250",
+            "unidad": "kW",
+            "regimen": "COP"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "potencia",
+                "canonico": "1250 kW COP",
+                "valor": "1250",
+                "unidad": "kW",
+                "regimen": "COP"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 7,
+                "col_inicio": 60,
+                "col_fin": 71,
+                "texto": "1.250 kW COP",
+                "ref": "cotizaciones/C.txt:7:60-71"
+              },
+              "notas": [
+                "«1.250» se leyó como 1250 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "precio": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "dinero",
+            "canonico": "170000 EUR",
+            "monto": "170000",
+            "moneda": "EUR"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "dinero",
+                "canonico": "170000 EUR",
+                "monto": "170000",
+                "moneda": "EUR"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 8,
+                "col_inicio": 19,
+                "col_fin": 29,
+                "texto": "EUR 170.000",
+                "ref": "cotizaciones/C.txt:8:19-29"
+              },
+              "notas": [
+                "«170.000» se leyó como 170000 (punto como separador de miles, no decimal)"
+              ],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "plazo_entrega": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "duracion",
+            "canonico": "35 días",
+            "cantidad": "35",
+            "unidad": "días",
+            "calificador": null
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "duracion",
+                "canonico": "35 días",
+                "cantidad": "35",
+                "unidad": "días",
+                "calificador": null
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 8,
+                "col_inicio": 50,
+                "col_fin": 56,
+                "texto": "35 días",
+                "ref": "cotizaciones/C.txt:8:50-56"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "garantia": {
+          "estado": "faltante",
+          "valor": null,
+          "notas": [],
+          "menciones": []
+        },
+        "contacto": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "oferta@proveedor-c.example",
+            "valor": "oferta@proveedor-c.example"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "oferta@proveedor-c.example",
+                "valor": "oferta@proveedor-c.example"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 5,
+                "col_inicio": 9,
+                "col_fin": 34,
+                "texto": "oferta@proveedor-c.example",
+                "ref": "cotizaciones/C.txt:5:9-34"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        },
+        "referencia": {
+          "estado": "ok",
+          "valor": {
+            "tipo": "texto",
+            "canonico": "C-2026-031",
+            "valor": "C-2026-031"
+          },
+          "notas": [],
+          "menciones": [
+            {
+              "valor": {
+                "tipo": "texto",
+                "canonico": "C-2026-031",
+                "valor": "C-2026-031"
+              },
+              "fuente": {
+                "archivo": "cotizaciones/C.txt",
+                "linea": 3,
+                "col_inicio": 12,
+                "col_fin": 21,
+                "texto": "C-2026-031",
+                "ref": "cotizaciones/C.txt:3:12-21"
+              },
+              "notas": [],
+              "origen": "reglas"
+            }
+          ]
+        }
+      },
+      "evaluacion": {
+        "potencia": "cumple",
+        "potencia_motivos": [
+          "1.250 kW COP ≥ 1.200 kW COP"
+        ],
+        "precio_comparable": "187000",
+        "precio_nota": "EUR 170.000 × 1,10 = USD 187.000",
+        "faltantes": [
+          "garantia"
+        ],
+        "conflictos": [],
+        "revisar": []
+      },
+      "posible_duplicado_de": null,
+      "avisos": []
+    }
+  },
+  "ranking": [
+    "A",
+    "C"
+  ],
+  "sensibilidad_tipo_de_cambio": [
+    "Con 1 EUR = 1,10 USD, C cuesta USD 2.000 más que A. C pasaría a ser más barata si 1 EUR < 1,0882 USD."
+  ],
+  "opciones": [
+    "**Avanzar con A**: cumple el requisito; menor precio entre las que cumplen; entrega en 21 días; datos completos.",
+    "**Avanzar con C**: cumple el requisito; USD 2.000 más cara que A; entrega en 35 días; falta garantía.",
+    "**Esperar la respuesta de B**: hoy no se puede saber si cumple. Si confirma al menos 1.200 kW COP, sería la más barata (USD 25.000 menos que A) y entregaría antes (14 días contra 21)."
+  ],
+  "sugerencia": "Entre las ofertas que hoy cumplen, A es la de menor precio y tiene todos los datos requeridos. Antes de adjudicar conviene esperar la respuesta de B: si confirma la potencia requerida, podría mejorar el precio o el plazo. La decisión es de una persona.",
+  "borradores": [
+    "consulta_B.md",
+    "consulta_C.md"
+  ],
+  "uso_llm": null
+}

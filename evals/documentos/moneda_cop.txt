@@ -1,0 +1,7 @@
+DOCUMENTO FICTICIO - creado para un ejercicio técnico. No corresponde a ninguna empresa real.
+
+Proveedor J
+Potencia: 1,2 MW COP
+Precio: COP 750.000.000
+Plazo de entrega: 30 días corridos
+Garantía: 18 meses
